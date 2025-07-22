@@ -1,0 +1,31 @@
+package ir.sobhan.internship.university_education_system.repository;
+
+import ir.sobhan.internship.university_education_system.model.Student;
+import  ir.sobhan.internship.university_education_system.model.CourseSectionRegistration;
+import ir.sobhan.internship.university_education_system.model.CourseSection;
+import ir.sobhan.internship.university_education_system.model.Term;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface CourseSectionRegistrationRepository extends JpaRepository<CourseSectionRegistration, Long> {
+    List<CourseSectionRegistration> findByStudent(Student student);
+    List<CourseSectionRegistration> findByCourseSection(CourseSection courseSection);
+
+    @Query("SELECT r FROM CourseSectionRegistration r WHERE r.student = :student AND r.courseSection.term = :term")
+    List<CourseSectionRegistration> findByStudentAndTerm(
+            @Param("student") Student student,
+            @Param("term") Term term);
+
+    Optional<CourseSectionRegistration> findByStudentAndCourseSection(Student student, CourseSection courseSection);
+
+    @Query("SELECT AVG(r.score) FROM CourseSectionRegistration r WHERE r.student = :student AND r.courseSection.term = :term")
+    Double calculateTermGPA(@Param("student") Student student, @Param("term") Term term);
+
+    @Query("SELECT AVG(r.score) FROM CourseSectionRegistration r WHERE r.student = :student")
+    Double calculateOverallGPA(@Param("student") Student student);
+}
