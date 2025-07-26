@@ -1,4 +1,4 @@
-package ir.sobhan.internship.university_education_system.repository;
+package ir.sobhan.internship.university_education_system.Dao;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
@@ -7,7 +7,9 @@ import ir.sobhan.internship.university_education_system.model.Instructor;
 import ir.sobhan.internship.university_education_system.model.CourseSection;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public interface CourseSectionRepository extends JpaRepository<CourseSection, Long> {
 
     List<CourseSection> findByTerm(Term term);
@@ -21,10 +23,12 @@ public interface CourseSectionRepository extends JpaRepository<CourseSection, Lo
     int countRegistrationsBySection(@Param("section") CourseSection section);
 
     @Query("SELECT cs FROM CourseSection cs JOIN cs.course c JOIN cs.instructor i " +
-            "WHERE cs.term = :term AND " + "(LOWER(c.title) LIKE LOWER(CONCAT('%', :courseTitle, '%')) AND " +
-            "(LOWER(i.name) LIKE LOWER(CONCAT('%', :instructorName, '%')))")
+            "WHERE cs.term = :term " +
+            "AND LOWER(c.title) LIKE LOWER(CONCAT('%', :courseTitle, '%')) " +
+            "AND LOWER(i.name) LIKE LOWER(CONCAT('%', :instructorName, '%'))")
     List<CourseSection> findByTermAndCourseTitleAndInstructorName(
             @Param("term") Term term,
             @Param("courseTitle") String courseTitle,
             @Param("instructorName") String instructorName);
+
 }

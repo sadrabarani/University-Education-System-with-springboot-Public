@@ -6,6 +6,7 @@ import lombok.EqualsAndHashCode;
 
 
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -20,6 +21,10 @@ public class Student extends User {
 
     @Temporal(TemporalType.DATE)
     private Date startDate;
+
+    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CourseSectionRegistration> registrations;
+
 
     public enum Degree {
         BS, MS, PHD

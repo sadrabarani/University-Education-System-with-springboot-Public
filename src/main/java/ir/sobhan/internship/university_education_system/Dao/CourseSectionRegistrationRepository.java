@@ -1,4 +1,4 @@
-package ir.sobhan.internship.university_education_system.repository;
+package ir.sobhan.internship.university_education_system.Dao;
 
 import ir.sobhan.internship.university_education_system.model.Student;
 import  ir.sobhan.internship.university_education_system.model.CourseSectionRegistration;
