@@ -10,8 +10,7 @@ import java.util.List;
 
 @Entity
 @Data
-@EqualsAndHashCode(callSuper = true)
-public class Student extends User {
+public class Student {
 
     @Column(nullable = false, unique = true)
     private String studentId;
@@ -25,6 +24,9 @@ public class Student extends User {
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CourseSectionRegistration> registrations;
 
+    @Id
+    @GeneratedValue
+    private Long id;
 
     public enum Degree {
         BS, MS, PHD

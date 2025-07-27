@@ -21,8 +21,6 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final InstructorRepository instructorRepository;
-    private final StaffRepository staffRepository;
     private final PasswordEncoder passwordEncoder;
 
     public void registerUser(UserRegisterInputDto dto) {

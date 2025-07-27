@@ -6,6 +6,7 @@ import java.util.Date;
 
 @Entity
 @Data
+@Table(name = "term")
 public class Term {
 
     @Id

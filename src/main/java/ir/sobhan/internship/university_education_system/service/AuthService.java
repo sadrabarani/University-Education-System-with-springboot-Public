@@ -24,9 +24,9 @@ public class AuthService {
             throw new RuntimeException("Invalid password");
         }
 
-        if (!user.isActive()) {
-            throw new RuntimeException("User is inactive");
-        }
+//        if (!user.isActive()) {
+//            throw new RuntimeException("User is inactive");
+//        }
 
         // todo شبیه‌سازی تولید توکن — بعداً میشه JWT
         String fakeToken = "Bearer-" + UUID.randomUUID();

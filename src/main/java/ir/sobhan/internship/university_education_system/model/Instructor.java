@@ -5,7 +5,14 @@ import lombok.Data;
 
 @Entity
 @Data
-public class Instructor extends User {
+public class Instructor  {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToOne(optional = false)
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
 
     @Enumerated(EnumType.STRING)
     private Rank rank;

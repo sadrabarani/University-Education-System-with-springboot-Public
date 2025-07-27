@@ -12,12 +12,12 @@ import java.util.Optional;
 @Repository
 public interface StudentRepository extends JpaRepository<Student, Long> {
 
-    Optional<Student> findByStudentId(String studentId);
-    Optional<Student> findByUsername(String username);
-    boolean existsByStudentId(String studentId);
-
-    boolean existsByUsername(String studentUsername);
-
-    @Query("SELECT s FROM Student s WHERE s.degree = :degree")
-    List<Student> findByDegree(@Param("degree") Student.Degree degree);
+//    Optional<Student> findByStudentId(String studentId);
+//    Optional<Student> findByUsername(String username);
+//    boolean existsByStudentId(String studentId);
+//
+//    boolean existsByUsername(String studentUsername);
+//
+//    @Query("SELECT s FROM Student s WHERE s.degree = :degree")
+//    List<Student> findByDegree(@Param("degree") Student.Degree degree);
 }
