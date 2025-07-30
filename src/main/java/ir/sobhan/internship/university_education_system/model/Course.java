@@ -3,6 +3,8 @@ package ir.sobhan.internship.university_education_system.model;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.util.List;
+
 @Entity
 @Data
 public class Course {
@@ -16,4 +18,7 @@ public class Course {
 
     @Column(nullable = false)
     private int units;
+
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CourseSection> sections;
 }

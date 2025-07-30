@@ -5,7 +5,10 @@ import ir.sobhan.internship.university_education_system.Dao.UserRepository;
 import ir.sobhan.internship.university_education_system.DtoInput.InstructorCreateInputDto;
 import ir.sobhan.internship.university_education_system.DtoInput.InstructorUpdateInputDto;
 import ir.sobhan.internship.university_education_system.DtoOutput.InstructorOutputDto;
+import ir.sobhan.internship.university_education_system.exception.DuplicateInstructorException;
+import ir.sobhan.internship.university_education_system.exception.InstructorNotFoundException;
 import ir.sobhan.internship.university_education_system.exception.UserNotFoundByIdException;
+import ir.sobhan.internship.university_education_system.exception.UserNotFoundByUsernameException;
 import ir.sobhan.internship.university_education_system.model.Instructor;
 import ir.sobhan.internship.university_education_system.model.User;
 import lombok.RequiredArgsConstructor;
@@ -23,15 +26,13 @@ public class InstructorService {
     private final InstructorRepository instructorRepository;
     private final UserRepository userRepository;
 
-    public void createInstructor(InstructorCreateInputDto dto) {
-        // todo بدون چک کردن نقش یا درخواست‌دهنده
+    public InstructorOutputDto createInstructor(InstructorCreateInputDto dto) {
 
         User user = userRepository.findByUsername(dto.getUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundByUsernameException(dto.getUsername()));
 
         if (instructorRepository.existsByUserUsername(user.getUsername())) {
-            log.warn("User already registered as instructor");
-            return;
+            throw new DuplicateInstructorException("User already registered as instructor");
         }
 
         Instructor instructor = new Instructor();
@@ -43,7 +44,9 @@ public class InstructorService {
         instructorRepository.save(instructor);
         userRepository.save(user);
 
-        log.info("Instructor {} created successfully", user.getUsername());
+        log.info("Instructor '{}' created successfully", user.getUsername());
+
+        return mapToDto(instructor);
     }
 
     public List<InstructorOutputDto> getAllInstructors() {
@@ -56,23 +59,17 @@ public class InstructorService {
         return instructorRepository.findById(id).map(this::mapToDto);
     }
 
-    private InstructorOutputDto mapToDto(Instructor instructor) {
-        InstructorOutputDto dto = new InstructorOutputDto();
-        dto.setId(instructor.getId());
-        dto.setUsername(instructor.getUser().getUsername());
-        dto.setName(instructor.getUser().getName());
-        dto.setRank(instructor.getRank());
-        return dto;
-    }
 
-    public void updateInstructor(Long id, InstructorUpdateInputDto dto) {
+    public InstructorOutputDto updateInstructor(Long id, InstructorUpdateInputDto dto) {
         Instructor instructor = instructorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Instructor not found"));
+                .orElseThrow(() -> new InstructorNotFoundException("Instructor not found with id: " + id));
 
         instructor.setRank(dto.getRank());
-        instructorRepository.save(instructor);
 
-        log.info("Instructor {} rank updated to {}", instructor.getUser().getUsername(), dto.getRank());
+        Instructor updated = instructorRepository.save(instructor);
+        log.info("Instructor '{}' rank updated to {}", updated.getUser().getUsername(), updated.getRank());
+
+        return mapToDto(updated);
     }
 
     public boolean deleteInstructor(Long id) {
@@ -83,5 +80,14 @@ public class InstructorService {
         instructorRepository.deleteById(id);
         log.info("Instructor with ID {} deleted", id);
         return true;
+    }
+
+    private InstructorOutputDto mapToDto(Instructor instructor) {
+        InstructorOutputDto dto = new InstructorOutputDto();
+        dto.setId(instructor.getId());
+        dto.setUsername(instructor.getUser().getUsername());
+        dto.setName(instructor.getUser().getName());
+        dto.setRank(instructor.getRank());
+        return dto;
     }
 }

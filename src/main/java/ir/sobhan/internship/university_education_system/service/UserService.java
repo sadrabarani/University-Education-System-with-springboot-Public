@@ -26,6 +26,7 @@ public class UserService {
     public void registerUser(UserRegisterInputDto dto) {
         if (usernameExists(dto.getUsername())) {
             log.error("Username already exists.");
+            return;
         }
         if (phoneExists(dto.getPhoneNumber())) {
             log.error("Phone number already exists.");
@@ -57,38 +58,3 @@ public class UserService {
         return userRepository.existsByNationalId(nationalId);
     }
 }
-
-
-
-
-//public class UserService {
-//
-//    private final StudentRepository studentRepository;
-//    private final InstructorRepository instructorRepository;
-//    private final StaffRepository staffRepository;
-//    private final PasswordEncoder passwordEncoder;
-//
-//    // ✅ Check if username exists across all users
-//    public boolean usernameExists(String username) {
-//        return studentRepository.existsByUsername(username)
-//                || instructorRepository.existsByUsername(username)
-//                || staffRepository.existsByUsername(username);
-//    }
-//
-//    // ✅ Find user by username for login (returns Object, you can customize later)
-//    public Optional<Object> findByUsername(String username) {
-//        Optional<?> student = studentRepository.findByUsername(username);
-//        if (student.isPresent()) return Optional.of(student.get());
-//
-//        Optional<?> instructor = instructorRepository.findByUsername(username);
-//        if (instructor.isPresent()) return Optional.of(instructor.get());
-//
-//        Optional<?> staff = staffRepository.findByUsername(username);
-//        return (Optional<Object>) staff.map(Optional::of).orElse(Optional.empty());
-//    }
-//
-//    // ✅ Example password hashing during registration
-//    public String hashPassword(String rawPassword) {
-//        return passwordEncoder.encode(rawPassword);
-//    }
-//}

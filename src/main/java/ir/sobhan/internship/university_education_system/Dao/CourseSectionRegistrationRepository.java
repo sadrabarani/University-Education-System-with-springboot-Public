@@ -28,4 +28,7 @@ public interface CourseSectionRegistrationRepository extends JpaRepository<Cours
 
     @Query("SELECT AVG(r.score) FROM CourseSectionRegistration r WHERE r.student = :student")
     Double calculateOverallGPA(@Param("student") Student student);
+
+    @Query("SELECT COUNT(r) FROM CourseSectionRegistration r WHERE r.courseSection.id = :sectionId")
+    int countStudentsByCourseSectionId(@Param("sectionId") Long sectionId);
 }

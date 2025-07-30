@@ -21,7 +21,7 @@ public class CourseSection {
     @ManyToOne(optional = false)
     private Term term;
 
-    @ManyToOne(optional = false)
+    @OneToOne(optional = false)
     private Instructor instructor;
 
     @OneToMany(mappedBy = "courseSection", cascade = CascadeType.ALL, orphanRemoval = true)

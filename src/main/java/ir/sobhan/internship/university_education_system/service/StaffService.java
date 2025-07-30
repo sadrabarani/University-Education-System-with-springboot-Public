@@ -22,8 +22,7 @@ public class StaffService {
     private final UserRepository userRepository;
 
     public Staff createStaff(String username, String personnelNumber) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UserNotFoundByUsernameException("User not found"));
+        User user = userRepository.findByUsername(username).orElseThrow(() -> new UserNotFoundByUsernameException("User not found"));
 
         if (user.isActive()) {
             throw new IllegalStateException("User already active");
@@ -51,21 +50,32 @@ public class StaffService {
     }
 
     public Staff updateStaff(Long id, String newPersonnelNumber) {
-        Staff staff = staffRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Staff not found"));
+        Staff staff = staffRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Staff not found"));
 
         staff.setPersonnelId(newPersonnelNumber);
         return staffRepository.save(staff);
     }
 
     public boolean deleteStaff(Long id) {
-        if (!staffRepository.existsById(id)) {
+        Optional<Staff> staffOptional = staffRepository.findById(id);
+
+        if (staffOptional.isEmpty()) {
             log.warn("Staff with ID {} not found for deletion", id);
             return false;
+        }
+
+        Staff staff = staffOptional.get();
+        User user = staff.getUser();
+
+        if (user != null) {
+            user.setActive(false);
+            userRepository.save(user);
+            log.info("User with ID {} deactivated", user.getId());
         }
 
         staffRepository.deleteById(id);
         log.info("Staff with ID {} deleted", id);
         return true;
     }
+
 }

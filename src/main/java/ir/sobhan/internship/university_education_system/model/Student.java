@@ -31,5 +31,9 @@ public class Student {
     public enum Degree {
         BS, MS, PHD
     }
+
+    @OneToOne(optional = false)
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
 }
 
