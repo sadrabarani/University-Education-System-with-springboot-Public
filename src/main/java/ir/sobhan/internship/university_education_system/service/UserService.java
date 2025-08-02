@@ -1,18 +1,12 @@
 package ir.sobhan.internship.university_education_system.service;
 
-import ir.sobhan.internship.university_education_system.Dao.InstructorRepository;
-import ir.sobhan.internship.university_education_system.Dao.StaffRepository;
-import ir.sobhan.internship.university_education_system.Dao.StudentRepository;
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
 import ir.sobhan.internship.university_education_system.DtoInput.userDtoInput.UserRegisterInputDto;
-import ir.sobhan.internship.university_education_system.model.Student;
 import ir.sobhan.internship.university_education_system.model.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.Optional;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor

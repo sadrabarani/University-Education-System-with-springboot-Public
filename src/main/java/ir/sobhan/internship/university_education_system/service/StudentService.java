@@ -57,7 +57,7 @@ public class StudentService {
         return studentRepository.findById(id).map(this::mapToDto);
     }
 
-    //    public StudentOutputDto updateStudent(Long id, StudentUpdateInputDto dto) {
+    //todo    public StudentOutputDto updateStudent(Long id, StudentUpdateInputDto dto) {
 //        Student student = studentRepository.findById(id)
 //                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
 //

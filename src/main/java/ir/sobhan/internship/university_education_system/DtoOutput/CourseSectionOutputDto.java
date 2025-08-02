@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -13,6 +15,7 @@ public class CourseSectionOutputDto {
     private String courseTitle;
     private String instructorName;
     private String termTitle;
+    private Date startDate;
     private int studentCount;
 }
 

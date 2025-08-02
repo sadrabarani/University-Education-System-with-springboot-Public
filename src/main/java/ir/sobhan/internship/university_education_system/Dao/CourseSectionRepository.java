@@ -1,5 +1,7 @@
 package ir.sobhan.internship.university_education_system.Dao;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import ir.sobhan.internship.university_education_system.model.Term;
@@ -26,13 +28,30 @@ public interface CourseSectionRepository extends JpaRepository<CourseSection, Lo
     @Query("SELECT COUNT(r) FROM CourseSectionRegistration r WHERE r.courseSection = :section")
     int countRegistrationsBySection(@Param("section") CourseSection section);
 
-    @Query("SELECT cs FROM CourseSection cs JOIN cs.course c JOIN cs.instructor i " +
-            "WHERE cs.term = :term " +
-            "AND LOWER(c.title) LIKE LOWER(CONCAT('%', :courseTitle, '%')) " +
-            "AND LOWER(i.name) LIKE LOWER(CONCAT('%', :instructorName, '%'))")
-    List<CourseSection> findByTermAndCourseTitleAndInstructorName(
-            @Param("term") Term term,
+    @Query("""
+                SELECT cs FROM CourseSection cs
+                WHERE (:courseTitle IS NULL OR cs.course.title LIKE %:courseTitle%)
+                  AND (:instructorName IS NULL OR cs.instructor.user.name LIKE %:instructorName%)
+                  AND (:termId IS NULL OR cs.term.id = :termId)
+            """)
+    List<CourseSection> findByFilters(
             @Param("courseTitle") String courseTitle,
-            @Param("instructorName") String instructorName);
+            @Param("instructorName") String instructorName,
+            @Param("termId") Long termId
+    );
+
+    @Query("""
+    SELECT cs FROM CourseSection cs
+    WHERE cs.term.id = :termId
+      AND (:courseTitle IS NULL OR LOWER(cs.course.title) LIKE LOWER(CONCAT('%', :courseTitle, '%')))
+      AND (:instructorName IS NULL OR LOWER(cs.instructor.user.name) LIKE LOWER(CONCAT('%', :instructorName, '%'))) 
+""")
+    Page<CourseSection> findByTermIdAndFilters(
+            @Param("termId") Long termId,
+            @Param("courseTitle") String courseTitle,
+            @Param("instructorName") String instructorName,
+            Pageable pageable
+    );
+
 
 }
