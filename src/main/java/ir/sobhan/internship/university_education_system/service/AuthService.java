@@ -1,20 +1,72 @@
 package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
-import ir.sobhan.internship.university_education_system.DtoInput.userDtoInput.UserLoginInputDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.UserLoginOutputDto;
+import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserLoginInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserRegisterInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.UserLoginOutputDto;
+import ir.sobhan.internship.university_education_system.configuration.CustomUserDetails;
+import ir.sobhan.internship.university_education_system.configuration.JwtTokenProvider;
+import ir.sobhan.internship.university_education_system.model.entities.Role;
+import ir.sobhan.internship.university_education_system.model.entities.User;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.UUID;
+import java.util.List;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenProvider jwtTokenProvider;
+
+    public void registerUser(UserRegisterInputDto dto) {
+        if (usernameExists(dto.getUsername())) {
+            log.error("Username already exists.");
+            return;
+        }
+        if (phoneExists(dto.getPhoneNumber())) {
+            log.error("Phone number already exists.");
+        }
+        if (nationalIdExists(dto.getNationalId())) {
+            log.error("nationalId already exists.");
+        }
+
+        User user = new User();
+        user.setUsername(dto.getUsername());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.setName(dto.getName());
+        user.setRoles(List.of(Role.USER));
+        user.setPhone(dto.getPhoneNumber());
+        user.setNationalId(dto.getNationalId());
+        user.setActive(false);
+
+        boolean isFirstUser = userRepository.count() == 0;
+
+        if (isFirstUser) {
+            user.getRoles().add(Role.ADMIN);
+            user.setActive(true);
+            log.info("First user registered. Assigned ADMIN role.");
+        }
+
+        userRepository.save(user);
+    }
+
+    private boolean usernameExists(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
+    private boolean phoneExists(String phone) {
+        return userRepository.existsByPhone(phone);
+    }
+
+    private boolean nationalIdExists(String nationalId) {
+        return userRepository.existsByNationalId(nationalId);
+    }
 
     public UserLoginOutputDto login(UserLoginInputDto dto) {
         var user = userRepository.findByUsername(dto.getUsername())
@@ -24,13 +76,8 @@ public class AuthService {
             throw new RuntimeException("Invalid password");
         }
 
-//        if (!user.isActive()) {
-//            throw new RuntimeException("User is inactive");
-//        }
-
-        // todo شبیه‌سازی تولید توکن — بعداً میشه JWT
-        String fakeToken = "Bearer-" + UUID.randomUUID();
-
-        return new UserLoginOutputDto(fakeToken);
+        var userDetails = new CustomUserDetails(user);
+        String token = jwtTokenProvider.generateToken(userDetails);
+        return new UserLoginOutputDto(token);
     }
 }

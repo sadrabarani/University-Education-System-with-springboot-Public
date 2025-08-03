@@ -1,8 +1,8 @@
 import ir.sobhan.internship.university_education_system.Dao.CourseSectionRegistrationRepository;
 import ir.sobhan.internship.university_education_system.Dao.StudentRepository;
-import ir.sobhan.internship.university_education_system.DtoOutput.TermGpaDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.TranscriptSummaryDto;
-import ir.sobhan.internship.university_education_system.model.Student;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TermGpaDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TranscriptSummaryDto;
+import ir.sobhan.internship.university_education_system.model.entities.Student;
 import ir.sobhan.internship.university_education_system.service.CourseSectionRegistrationService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;

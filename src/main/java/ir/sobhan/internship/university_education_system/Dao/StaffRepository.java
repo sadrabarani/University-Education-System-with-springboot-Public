@@ -4,7 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-import ir.sobhan.internship.university_education_system.model.Staff;
+import ir.sobhan.internship.university_education_system.model.entities.Staff;
 
 public interface StaffRepository extends JpaRepository<Staff, Long> {
 

@@ -1,6 +1,6 @@
 package ir.sobhan.internship.university_education_system.Dao;
 
-import ir.sobhan.internship.university_education_system.model.User;
+import ir.sobhan.internship.university_education_system.model.entities.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;

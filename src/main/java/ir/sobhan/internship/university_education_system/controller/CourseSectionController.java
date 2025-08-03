@@ -1,14 +1,19 @@
 package ir.sobhan.internship.university_education_system.controller;
 
-import ir.sobhan.internship.university_education_system.DtoInput.CourseSectionCreateInputDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.CourseSectionCreateOutputDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.CourseSectionOutputDto;
-import ir.sobhan.internship.university_education_system.model.CourseSection;
+import ir.sobhan.internship.university_education_system.model.DtoInput.courseSectionInputDto.CourseSectionCreateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoInput.courseSectionInputDto.CourseSectionUpdateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.CourseSectionCreateOutputDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.CourseSectionOutputDto;
+import ir.sobhan.internship.university_education_system.model.entities.CourseSection;
 import ir.sobhan.internship.university_education_system.service.CourseSectionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -23,17 +28,23 @@ public class CourseSectionController {
     public List<CourseSectionOutputDto> getByTerm(@PathVariable Long termId) {
         return sectionService.getSectionsByTerm(termId);
     }
-
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     public CourseSectionOutputDto getById(@PathVariable Long id) {
         return sectionService.getById(id);
     }
 
+    @PreAuthorize("hasRole('INSTRUCTOR')")
     @PostMapping("/create")
-    public CourseSectionCreateOutputDto create(@RequestBody @Valid CourseSectionCreateInputDto section) {
-        return sectionService.create(section);
+    public ResponseEntity<CourseSectionOutputDto> create(@RequestBody @Valid CourseSectionCreateInputDto dto) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String instructorUsername = authentication.getName();
+        CourseSectionOutputDto created = sectionService.create(dto, instructorUsername);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/list page")
     public Page<CourseSectionOutputDto> listSections(
             @RequestParam Long termId,
@@ -46,18 +57,23 @@ public class CourseSectionController {
     }
 
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'INSTRUCTOR')")
     @PutMapping("/{id}")
-    public CourseSection update(@PathVariable Long id, @RequestBody @Valid CourseSection section) {
-        return sectionService.update(id, section);
+    public ResponseEntity<CourseSectionOutputDto> update(
+            @PathVariable Long id,
+            @RequestBody @Valid CourseSectionUpdateInputDto dto
+    ) {
+        CourseSectionOutputDto updated = sectionService.update(id, dto);
+        return ResponseEntity.ok(updated);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'INSTRUCTOR')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         sectionService.delete(id);
         return ResponseEntity.noContent().build();
     }
-
-
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     public List<CourseSectionOutputDto> filterSections(
             @RequestParam(required = false) String courseTitle,

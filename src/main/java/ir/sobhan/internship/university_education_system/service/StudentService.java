@@ -2,15 +2,19 @@ package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.StudentRepository;
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
-import ir.sobhan.internship.university_education_system.DtoInput.StudentCreateInputDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.StudentOutputDto;
-import ir.sobhan.internship.university_education_system.exception.DuplicateStudentException;
-import ir.sobhan.internship.university_education_system.exception.StudentNotFoundExeption;
-import ir.sobhan.internship.university_education_system.exception.UserNotFoundByUsernameException;
-import ir.sobhan.internship.university_education_system.model.Student;
-import ir.sobhan.internship.university_education_system.model.User;
+import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateStudentException;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.StudentNotFoundExeption;
+import ir.sobhan.internship.university_education_system.exception.UserHasRoleException;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.UserNotFoundByUsernameException;
+import ir.sobhan.internship.university_education_system.model.DtoInput.studentInputDto.StudentCreateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoInput.studentInputDto.StudentUpdateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.StudentOutputDto;
+import ir.sobhan.internship.university_education_system.model.entities.Role;
+import ir.sobhan.internship.university_education_system.model.entities.Student;
+import ir.sobhan.internship.university_education_system.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,12 +36,17 @@ public class StudentService {
             throw new DuplicateStudentException("User already registered as student");
         }
 
+        if (user.getRoles().contains(Role.STAFF) ||  user.getRoles().contains(Role.ADMIN)) {
+            throw new UserHasRoleException("user has other roles");
+        }
+
         Student student = new Student();
         student.setStudentId(dto.getStudentId());
         student.setDegree(dto.getDegree());
         student.setStartDate(dto.getStartDate());
         student.setUser(user);
         user.setActive(true);
+        user.getRoles().add(Role.STUDENT);
 
         studentRepository.save(student);
         userRepository.save(user);
@@ -57,17 +66,17 @@ public class StudentService {
         return studentRepository.findById(id).map(this::mapToDto);
     }
 
-    //todo    public StudentOutputDto updateStudent(Long id, StudentUpdateInputDto dto) {
-//        Student student = studentRepository.findById(id)
-//                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
-//
-//        if (dto.getDegree() != null) student.setDegree(dto.getDegree());
-//        if (dto.getStartDate() != null) student.setStartDate(dto.getStartDate());
-//
-//        studentRepository.save(student);
-//        return mapToDto(student);
-//    }
-//
+    public StudentOutputDto updateStudent(Long id, StudentUpdateInputDto dto) {
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+
+        if (dto.getDegree() != null) student.setDegree(dto.getDegree());
+        if (dto.getStartDate() != null) student.setStartDate(dto.getStartDate());
+
+        studentRepository.save(student);
+        return mapToDto(student);
+    }
+
     public boolean delete(Long id) {
         if (!studentRepository.existsById(id)) {
             throw new StudentNotFoundExeption("Student not found with id: " + id);

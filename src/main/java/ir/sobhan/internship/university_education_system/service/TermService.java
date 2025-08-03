@@ -1,12 +1,12 @@
 package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.TermRepository;
-import ir.sobhan.internship.university_education_system.DtoInput.TermCreateInputDto;
-import ir.sobhan.internship.university_education_system.DtoInput.TermNotFoundExeption;
-import ir.sobhan.internship.university_education_system.DtoInput.TermUpdateInputDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.TermOutputDto;
-import ir.sobhan.internship.university_education_system.exception.DuplicateTermException;
-import ir.sobhan.internship.university_education_system.model.Term;
+import ir.sobhan.internship.university_education_system.model.DtoInput.TermInputDto.TermCreateInputDto;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.TermNotFoundExeption;
+import ir.sobhan.internship.university_education_system.model.DtoInput.TermInputDto.TermUpdateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TermOutputDto;
+import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateTermException;
+import ir.sobhan.internship.university_education_system.model.entities.Term;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

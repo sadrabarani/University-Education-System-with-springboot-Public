@@ -3,9 +3,11 @@ package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.StaffRepository;
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
-import ir.sobhan.internship.university_education_system.exception.UserNotFoundByUsernameException;
-import ir.sobhan.internship.university_education_system.model.Staff;
-import ir.sobhan.internship.university_education_system.model.User;
+import ir.sobhan.internship.university_education_system.exception.UserHasRoleException;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.UserNotFoundByUsernameException;
+import ir.sobhan.internship.university_education_system.model.entities.Role;
+import ir.sobhan.internship.university_education_system.model.entities.Staff;
+import ir.sobhan.internship.university_education_system.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,7 +27,7 @@ public class StaffService {
         User user = userRepository.findByUsername(username).orElseThrow(() -> new UserNotFoundByUsernameException("User not found"));
 
         if (user.isActive()) {
-            throw new IllegalStateException("User already active");
+            throw new UserHasRoleException("User already active");
         }
 
         if (staffRepository.existsByPersonnelId(personnelNumber)) {
@@ -33,6 +35,7 @@ public class StaffService {
         }
 
         user.setActive(true);
+        user.getRoles().add(Role.STAFF);
         userRepository.save(user);
 
         Staff staff = new Staff();

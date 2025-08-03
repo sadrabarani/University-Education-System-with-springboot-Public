@@ -2,15 +2,17 @@ package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.InstructorRepository;
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
-import ir.sobhan.internship.university_education_system.DtoInput.InstructorCreateInputDto;
-import ir.sobhan.internship.university_education_system.DtoInput.InstructorUpdateInputDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.InstructorOutputDto;
-import ir.sobhan.internship.university_education_system.exception.DuplicateInstructorException;
-import ir.sobhan.internship.university_education_system.exception.InstructorNotFoundException;
-import ir.sobhan.internship.university_education_system.exception.UserNotFoundByIdException;
-import ir.sobhan.internship.university_education_system.exception.UserNotFoundByUsernameException;
-import ir.sobhan.internship.university_education_system.model.Instructor;
-import ir.sobhan.internship.university_education_system.model.User;
+import ir.sobhan.internship.university_education_system.exception.*;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.InstructorNotFoundException;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.UserNotFoundByIdException;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.UserNotFoundByUsernameException;
+import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateInstructorException;
+import ir.sobhan.internship.university_education_system.model.DtoInput.InstructorInputDto.InstructorCreateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoInput.InstructorInputDto.InstructorUpdateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.InstructorOutputDto;
+import ir.sobhan.internship.university_education_system.model.entities.Instructor;
+import ir.sobhan.internship.university_education_system.model.entities.Role;
+import ir.sobhan.internship.university_education_system.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,11 +37,16 @@ public class InstructorService {
             throw new DuplicateInstructorException("User already registered as instructor");
         }
 
+        if (user.getRoles().contains(Role.STAFF) ||  user.getRoles().contains(Role.ADMIN)) {
+            throw new UserHasRoleException("user has other roles");
+        }
+
         Instructor instructor = new Instructor();
         instructor.setUser(user);
         instructor.setRank(dto.getRank());
 
         user.setActive(true);
+        user.getRoles().add(Role.INSTRUCTOR);
 
         instructorRepository.save(instructor);
         userRepository.save(user);

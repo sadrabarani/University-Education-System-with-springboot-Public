@@ -1,10 +1,10 @@
 package ir.sobhan.internship.university_education_system.Dao;
 
-import ir.sobhan.internship.university_education_system.DtoOutput.TermGpaDto;
-import ir.sobhan.internship.university_education_system.model.CourseSection;
-import ir.sobhan.internship.university_education_system.model.CourseSectionRegistration;
-import ir.sobhan.internship.university_education_system.model.Student;
-import ir.sobhan.internship.university_education_system.model.Term;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TermGpaDto;
+import ir.sobhan.internship.university_education_system.model.entities.CourseSection;
+import ir.sobhan.internship.university_education_system.model.entities.CourseSectionRegistration;
+import ir.sobhan.internship.university_education_system.model.entities.Student;
+import ir.sobhan.internship.university_education_system.model.entities.Term;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -45,7 +45,7 @@ public interface CourseSectionRegistrationRepository extends JpaRepository<Cours
     List<CourseSectionRegistration> findByStudentIdAndScoreIsNotNull(Long studentId);
 
     @Query("""
-    SELECT new ir.sobhan.internship.university_education_system.DtoOutput.TermGpaDto(r.courseSection.term.id, r.courseSection.term.title, AVG(r.score))
+    SELECT new ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TermGpaDto(r.courseSection.term.id, r.courseSection.term.title, AVG(r.score))
     FROM CourseSectionRegistration r
     WHERE r.student = :student
     GROUP BY r.courseSection.term.id, r.courseSection.term.title

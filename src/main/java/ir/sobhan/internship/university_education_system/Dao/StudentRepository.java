@@ -1,6 +1,6 @@
 package ir.sobhan.internship.university_education_system.Dao;
 
-import ir.sobhan.internship.university_education_system.model.Student;
+import ir.sobhan.internship.university_education_system.model.entities.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

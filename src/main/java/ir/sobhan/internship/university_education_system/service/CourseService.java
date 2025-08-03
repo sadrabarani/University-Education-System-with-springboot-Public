@@ -1,11 +1,11 @@
 package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.CourseRepository;
-import ir.sobhan.internship.university_education_system.DtoInput.CourseCreateInputDto;
-import ir.sobhan.internship.university_education_system.DtoInput.CourseUpdateInputDto;
-import ir.sobhan.internship.university_education_system.DtoOutput.CourseOutputDto;
-import ir.sobhan.internship.university_education_system.exception.DuplicateCourseException;
-import ir.sobhan.internship.university_education_system.model.Course;
+import ir.sobhan.internship.university_education_system.model.DtoInput.courseInputDto.CourseCreateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoInput.courseInputDto.CourseUpdateInputDto;
+import ir.sobhan.internship.university_education_system.model.DtoOutput.CourseOutputDto;
+import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateCourseException;
+import ir.sobhan.internship.university_education_system.model.entities.Course;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
