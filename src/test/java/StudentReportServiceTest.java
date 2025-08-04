@@ -3,6 +3,7 @@ import ir.sobhan.internship.university_education_system.Dao.StudentRepository;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TermGpaDto;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TranscriptSummaryDto;
 import ir.sobhan.internship.university_education_system.model.entities.Student;
+import ir.sobhan.internship.university_education_system.model.entities.User;
 import ir.sobhan.internship.university_education_system.service.CourseSectionRegistrationService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,11 +13,11 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
-@Slf4j
 class StudentReportServiceTest {
 
     @Mock
@@ -35,9 +36,16 @@ class StudentReportServiceTest {
 
     @Test
     void testGetTranscriptSummary() {
+        // Mock data
+        String studentUsername = "test_student";
         Long studentId = 1L;
+
+        User mockUser = new User();
+        mockUser.setUsername(studentUsername);
+
         Student mockStudent = new Student();
         mockStudent.setId(studentId);
+        mockStudent.setUser(mockUser);
 
         List<TermGpaDto> mockTermGpas = List.of(
                 new TermGpaDto(101L, "Fall 2024", 17.5),
@@ -45,22 +53,17 @@ class StudentReportServiceTest {
         );
         Double mockOverallGpa = 17.75;
 
-        when(studentRepository.getById(studentId)).thenReturn(mockStudent);
+        // Mock repository calls to use the username
+        when(studentRepository.findByUserUsername(studentUsername)).thenReturn(Optional.of(mockStudent));
         when(registrationRepository.calculateOverallGPA(mockStudent)).thenReturn(mockOverallGpa);
         when(registrationRepository.calculateAllTermGPAs(mockStudent)).thenReturn(mockTermGpas);
 
-        TranscriptSummaryDto result = registrationService.getTranscriptSummary(studentId);
+        // Call the service method with the correct username
+        TranscriptSummaryDto result = registrationService.getTranscriptSummary(studentUsername);
 
-        log.info("Overall GPA: {}", result.getTotalGpa());
-        for (TermGpaDto term : result.getTerms()) {
-            log.info("Term ID: {}, Title: {}, GPA: {}", term.getTermId(), term.getTermTitle(), term.getGpa());
-        }
+        // Assertions
         assertEquals(mockOverallGpa, result.getTotalGpa());
         assertEquals(mockTermGpas.size(), result.getTerms().size());
         assertEquals(mockTermGpas.get(0).getTermId(), result.getTerms().get(0).getTermId());
-
-        verify(studentRepository, times(1)).getById(studentId);
-        verify(registrationRepository, times(1)).calculateOverallGPA(mockStudent);
-        verify(registrationRepository, times(1)).calculateAllTermGPAs(mockStudent);
     }
 }

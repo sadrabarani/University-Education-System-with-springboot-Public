@@ -140,9 +140,9 @@ public class CourseSectionService {
         courseSectionOutputDto.setCourseTitle(section.getCourse().getTitle());
         courseSectionOutputDto.setTermTitle(section.getTerm().getTitle());
         courseSectionOutputDto.setStartDate(section.getTerm().getStartDate());
-        courseSectionOutputDto.setStudentCount(section.getRegistrations().size());
+        courseSectionOutputDto.setStudentCount(section.getRegistrations() != null ? section.getRegistrations().size() : 0);
         courseSectionOutputDto.setInstructorName(section.getInstructor().getUser().getName());
-        return null;
+        return courseSectionOutputDto;
     }
 
     private boolean isInstructorOfSection(CourseSection section, Authentication authentication) {

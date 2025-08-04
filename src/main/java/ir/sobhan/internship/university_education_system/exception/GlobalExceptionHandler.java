@@ -1,10 +1,7 @@
 package ir.sobhan.internship.university_education_system.exception;
 
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.*;
-import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateCourseException;
-import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateInstructorException;
-import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateStudentException;
-import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateTermException;
+import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -27,21 +24,21 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleAll(Exception ex) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong."+ex.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Something went wrong." + ex.getMessage());
     }
 
     @ExceptionHandler(UserNotFoundByUsernameException.class)
-    public ResponseEntity<String> handleuserNotFound(UserNotFoundByUsernameException exception){
+    public ResponseEntity<String> handleuserNotFound(UserNotFoundByUsernameException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(exception.getMessage());
     }
 
     @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRunTimeException(RuntimeException exception){
+    public ResponseEntity<String> handleRunTimeException(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(exception.getMessage());
     }
 
 
-    @ExceptionHandler({DuplicateCourseException.class, DuplicateInstructorException.class,
+    @ExceptionHandler({DuplicateUserException.class, DuplicateCourseException.class, DuplicateInstructorException.class,
             DuplicateStudentException.class, DuplicateTermException.class})
     public ResponseEntity<Map<String, String>> handleDuplicateExceptions(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -52,9 +49,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleUserHasRoleException(Exception ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
     }
+
     @ExceptionHandler({CourseNotFoundExeption.class, InstructorNotFoundException.class,
             StudentNotFoundExeption.class, TermNotFoundExeption.class,
-            UserNotFoundByIdException.class , CourseNotFoundExeption.class})
+            UserNotFoundByIdException.class, CourseNotFoundExeption.class})
     public ResponseEntity<Map<String, String>> handleNotFoundExceptions(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("error", ex.getMessage()));

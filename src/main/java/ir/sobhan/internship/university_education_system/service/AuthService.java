@@ -1,6 +1,7 @@
 package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
+import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateUserException;
 import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserLoginInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserRegisterInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.UserLoginOutputDto;
@@ -25,16 +26,16 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
 
     public void registerUser(UserRegisterInputDto dto) {
-        if (usernameExists(dto.getUsername())) {
-            log.error("Username already exists.");
-            return;
+        if (userRepository.existsByUsername(dto.getUsername())) {
+            throw new DuplicateUserException("Username '" + dto.getUsername() + "' is already taken.");
         }
-        if (phoneExists(dto.getPhoneNumber())) {
-            log.error("Phone number already exists.");
+        if (userRepository.existsByPhone(dto.getPhoneNumber())) {
+            throw new DuplicateUserException("Phone number '" + dto.getPhoneNumber() + "' is already registered.");
         }
-        if (nationalIdExists(dto.getNationalId())) {
-            log.error("nationalId already exists.");
+        if (userRepository.existsByNationalId(dto.getNationalId())) {
+            throw new DuplicateUserException("National ID '" + dto.getNationalId() + "' is already registered.");
         }
+
 
         User user = new User();
         user.setUsername(dto.getUsername());
@@ -50,6 +51,7 @@ public class AuthService {
         if (isFirstUser) {
             user.getRoles().add(Role.ADMIN);
             user.setActive(true);
+            user.setAdmin(true);
             log.info("First user registered. Assigned ADMIN role.");
         }
 

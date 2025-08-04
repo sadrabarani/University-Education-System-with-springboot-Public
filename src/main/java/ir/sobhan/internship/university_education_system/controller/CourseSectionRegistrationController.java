@@ -37,7 +37,7 @@ public class CourseSectionRegistrationController {
         return registrationService.getRegisteredStudents(sectionId);
     }
 
-    @PreAuthorize("hasRole('INSRUCTOR')")
+    @PreAuthorize("hasRole('INSTRUCTOR')")
     @PostMapping("/set grade/")
     public ResponseEntity<Void> gradeStudentsBulk(@RequestBody @Valid GradeBulkInputDto dto) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

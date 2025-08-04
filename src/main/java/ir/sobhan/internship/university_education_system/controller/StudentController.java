@@ -15,21 +15,21 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/admin/students")
+@RequestMapping("/students")
 @RequiredArgsConstructor
 public class StudentController {
 
     private final StudentService studentService;
 
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<StudentOutputDto> create(@RequestBody @Valid StudentCreateInputDto dto) {
         StudentOutputDto created = studentService.createStudent(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PreAuthorize("isAuthenticated()")
-    @GetMapping
+    @GetMapping("/list all")
     public ResponseEntity<List<StudentOutputDto>> getAll() {
         return ResponseEntity.ok(studentService.getAll());
     }
