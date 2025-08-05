@@ -18,7 +18,6 @@ import ir.sobhan.internship.university_education_system.model.DtoOutput.StudentO
 import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TermOutputDto;
 import ir.sobhan.internship.university_education_system.model.entities.Instructor;
 import ir.sobhan.internship.university_education_system.model.entities.Student;
-import ir.sobhan.internship.university_education_system.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,10 +29,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.Collections;
-import java.util.Date;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -42,8 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(classes = UniversityEducationSystemApplication.class)
 @AutoConfigureMockMvc
-@ActiveProfiles("test") // Use a test profile to ensure a separate database is used
-@Transactional // Rollback transactions after each test
+@ActiveProfiles("test")
+@Transactional
 class GradeIntegrationTest {
 
     @Autowired
@@ -51,18 +47,6 @@ class GradeIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
-
-    @Autowired
-    private StudentService studentService;
-
-    @Autowired
-    private InstructorService instructorService;
-
-    @Autowired
-    private TermService termService;
-
-    @Autowired
-    private CourseService courseService;
 
     @BeforeEach
     void setUp() {
@@ -134,20 +118,20 @@ class GradeIntegrationTest {
         CourseSectionOutputDto createdSection = objectMapper.readValue(createSectionResponse, CourseSectionOutputDto.class);
         Long courseSectionId = createdSection.getId();
 
-        // 3. A student registers for that course section
         UserRegisterInputDto studentRegisterDto = new UserRegisterInputDto();
         studentRegisterDto.setUsername("student1");
         studentRegisterDto.setPassword("pass123");
         studentRegisterDto.setName("Jane Doe");
         studentRegisterDto.setPhoneNumber("0987654321");
         studentRegisterDto.setNationalId("2222222222");
-        mockMvc.perform(post("/api/users/register")
+        mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(studentRegisterDto)))
                 .andExpect(status().isOk());
 
         StudentCreateInputDto studentCreateDto = new StudentCreateInputDto();
         studentCreateDto.setUsername("student1");
+        studentCreateDto.setStudentId("s1001");
         studentCreateDto.setDegree(Student.Degree.BS);
         String createStudentResponse = mockMvc.perform(post("/students/register")
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("admin").roles("ADMIN"))
@@ -168,18 +152,17 @@ class GradeIntegrationTest {
                         .content(objectMapper.writeValueAsString(registerDto)))
                 .andExpect(status().isOk());
 
-        var studentGradeDto =new StudentGradeDto();
+        var studentGradeDto = new StudentGradeDto();
         studentGradeDto.setGrade(18.5);
         studentGradeDto.setStudentId(studentId);
-        GradeBulkInputDto gradeDto = new GradeBulkInputDto(courseSectionId,Collections.singletonList(studentGradeDto));
+        GradeBulkInputDto gradeDto = new GradeBulkInputDto(courseSectionId, Collections.singletonList(studentGradeDto));
 
-        mockMvc.perform(post("/course-sections/set grade")
+        mockMvc.perform(post("/course-sections/set-grade")
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("instructor1").roles("INSTRUCTOR"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(gradeDto)))
                 .andExpect(status().isOk());
 
-        // 5. The student correctly views their term grades
         mockMvc.perform(get("/course-sections/student/term-report")
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("student1").roles("STUDENT"))
                         .param("termId", termId.toString()))

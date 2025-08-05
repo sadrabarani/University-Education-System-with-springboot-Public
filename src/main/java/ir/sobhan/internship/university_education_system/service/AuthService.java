@@ -1,18 +1,18 @@
 package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
+import ir.sobhan.internship.university_education_system.configuration.CustomUserDetails;
+import ir.sobhan.internship.university_education_system.configuration.JwtTokenProvider;
 import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateUserException;
 import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserLoginInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserRegisterInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.UserLoginOutputDto;
-import ir.sobhan.internship.university_education_system.configuration.CustomUserDetails;
-import ir.sobhan.internship.university_education_system.configuration.JwtTokenProvider;
 import ir.sobhan.internship.university_education_system.model.entities.Role;
 import ir.sobhan.internship.university_education_system.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -56,18 +56,6 @@ public class AuthService {
         }
 
         userRepository.save(user);
-    }
-
-    private boolean usernameExists(String username) {
-        return userRepository.existsByUsername(username);
-    }
-
-    private boolean phoneExists(String phone) {
-        return userRepository.existsByPhone(phone);
-    }
-
-    private boolean nationalIdExists(String nationalId) {
-        return userRepository.existsByNationalId(nationalId);
     }
 
     public UserLoginOutputDto login(UserLoginInputDto dto) {

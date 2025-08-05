@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,9 +47,21 @@ public class InstructorService {
         instructor.setRank(dto.getRank());
 
         user.setActive(true);
+
+        List<Role> roles = user.getRoles();
+        if (roles == null) {
+            roles = new ArrayList<>();
+        } else {
+            roles = new ArrayList<>(roles);
+        }
+        roles.add(Role.INSTRUCTOR);
+        user.setRoles(roles);
+
         user.getRoles().add(Role.INSTRUCTOR);
 
         instructorRepository.save(instructor);
+
+
         userRepository.save(user);
 
         log.info("Instructor '{}' created successfully", user.getUsername());

@@ -2,10 +2,10 @@ package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.StudentRepository;
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
-import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateStudentException;
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.StudentNotFoundExeption;
-import ir.sobhan.internship.university_education_system.exception.UserHasRoleException;
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.UserNotFoundByUsernameException;
+import ir.sobhan.internship.university_education_system.exception.UserHasRoleException;
+import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateStudentException;
 import ir.sobhan.internship.university_education_system.model.DtoInput.studentInputDto.StudentCreateInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoInput.studentInputDto.StudentUpdateInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.StudentOutputDto;
@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,7 +37,7 @@ public class StudentService {
             throw new DuplicateStudentException("User already registered as student");
         }
 
-        if (user.getRoles().contains(Role.STAFF) ||  user.getRoles().contains(Role.ADMIN)) {
+        if (user.getRoles().contains(Role.STAFF) || user.getRoles().contains(Role.ADMIN)) {
             throw new UserHasRoleException("user has other roles");
         }
 
@@ -46,7 +47,15 @@ public class StudentService {
         student.setStartDate(dto.getStartDate());
         student.setUser(user);
         user.setActive(true);
-        user.getRoles().add(Role.STUDENT);
+
+        List<Role> roles = user.getRoles();
+        if (roles == null) {
+            roles = new ArrayList<>();
+        } else {
+            roles = new ArrayList<>(roles);
+        }
+        roles.add(Role.STUDENT);
+        user.setRoles(roles);
 
         studentRepository.save(student);
         userRepository.save(user);

@@ -3,8 +3,8 @@ package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.StaffRepository;
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
-import ir.sobhan.internship.university_education_system.exception.UserHasRoleException;
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.UserNotFoundByUsernameException;
+import ir.sobhan.internship.university_education_system.exception.UserHasRoleException;
 import ir.sobhan.internship.university_education_system.model.entities.Role;
 import ir.sobhan.internship.university_education_system.model.entities.Staff;
 import ir.sobhan.internship.university_education_system.model.entities.User;

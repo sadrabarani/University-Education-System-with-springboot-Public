@@ -5,7 +5,6 @@ import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutp
 import ir.sobhan.internship.university_education_system.model.entities.Student;
 import ir.sobhan.internship.university_education_system.model.entities.User;
 import ir.sobhan.internship.university_education_system.service.CourseSectionRegistrationService;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -16,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 class StudentReportServiceTest {
 
@@ -36,7 +35,6 @@ class StudentReportServiceTest {
 
     @Test
     void testGetTranscriptSummary() {
-        // Mock data
         String studentUsername = "test_student";
         Long studentId = 1L;
 
@@ -53,15 +51,13 @@ class StudentReportServiceTest {
         );
         Double mockOverallGpa = 17.75;
 
-        // Mock repository calls to use the username
         when(studentRepository.findByUserUsername(studentUsername)).thenReturn(Optional.of(mockStudent));
         when(registrationRepository.calculateOverallGPA(mockStudent)).thenReturn(mockOverallGpa);
         when(registrationRepository.calculateAllTermGPAs(mockStudent)).thenReturn(mockTermGpas);
 
-        // Call the service method with the correct username
+
         TranscriptSummaryDto result = registrationService.getTranscriptSummary(studentUsername);
 
-        // Assertions
         assertEquals(mockOverallGpa, result.getTotalGpa());
         assertEquals(mockTermGpas.size(), result.getTerms().size());
         assertEquals(mockTermGpas.get(0).getTermId(), result.getTerms().get(0).getTermId());
