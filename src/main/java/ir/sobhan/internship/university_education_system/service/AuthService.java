@@ -14,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -41,7 +42,14 @@ public class AuthService {
         user.setUsername(dto.getUsername());
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
         user.setName(dto.getName());
-        user.setRoles(List.of(Role.USER));
+        List<Role> roles = user.getRoles();
+        if (roles == null) {
+            roles = new ArrayList<>();
+        } else {
+            roles = new ArrayList<>(roles);
+        }
+        roles.add(Role.USER);
+        user.setRoles(roles);
         user.setPhone(dto.getPhoneNumber());
         user.setNationalId(dto.getNationalId());
         user.setActive(false);

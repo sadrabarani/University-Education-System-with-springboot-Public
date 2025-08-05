@@ -56,6 +56,17 @@ class GradeIntegrationTest {
     @Test
     @WithMockUser(username = "adminUser", roles = {"ADMIN"})
     void instructorGradesStudentAndStudentViewsGrades() throws Exception {
+        UserRegisterInputDto adminRegisterDto = new UserRegisterInputDto();
+        adminRegisterDto.setUsername("adminUser");
+        adminRegisterDto.setPassword("adminpass");
+        adminRegisterDto.setName("Admin User");
+        adminRegisterDto.setPhoneNumber("0000000000");
+        adminRegisterDto.setNationalId("0000000000");
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(adminRegisterDto)))
+                .andExpect(status().isOk());
+
         CourseCreateInputDto courseCreateDto = new CourseCreateInputDto();
         courseCreateDto.setTitle("Math 101");
         courseCreateDto.setUnits(3);
