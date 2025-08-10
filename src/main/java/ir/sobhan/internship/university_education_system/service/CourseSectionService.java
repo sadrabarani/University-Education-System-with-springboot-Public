@@ -1,11 +1,11 @@
 package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.*;
-import ir.sobhan.internship.university_education_system.exception.*;
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.CourseNotFoundExeption;
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.CourseSectionNotFoundException;
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.InstructorNotFoundException;
 import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.TermNotFoundExeption;
+import ir.sobhan.internship.university_education_system.exception.UnauthorizedException;
 import ir.sobhan.internship.university_education_system.model.DtoInput.courseSectionInputDto.CourseSectionCreateInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoInput.courseSectionInputDto.CourseSectionUpdateInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.CourseSectionOutputDto;
@@ -23,7 +23,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -46,7 +45,7 @@ public class CourseSectionService {
                         section.getInstructor().getUser().getName(),
                         section.getTerm().getTitle(),
                         section.getTerm().getStartDate(),
-                        registrationRepository.countStudentsByCourseSectionId(section.getId())
+                        registrationRepository.countByCourseSectionId(section.getId())
                 ))
                 .toList();
     }
@@ -61,11 +60,11 @@ public class CourseSectionService {
                 section.getInstructor().getUser().getName(),
                 section.getTerm().getTitle(),
                 section.getTerm().getStartDate(),
-                registrationRepository.countStudentsByCourseSectionId(id)
+                registrationRepository.countByCourseSectionId(id)
         );
     }
 
-    public CourseSectionOutputDto create(CourseSectionCreateInputDto dto, String instructorUsername) {
+    public CourseSectionOutputDto create(CourseSectionCreateInputDto dto, String instructorUsername) throws TermNotFoundExeption, CourseNotFoundExeption, InstructorNotFoundException {
         Term term = termRepository.findById(dto.getTermId())
                 .orElseThrow(() -> new TermNotFoundExeption("Term not found with id: " + dto.getTermId()));
 
@@ -75,23 +74,19 @@ public class CourseSectionService {
         Instructor instructor = instructorRepository.findByUserUsername(instructorUsername)
                 .orElseThrow(() -> new InstructorNotFoundException("Instructor not found for username: " + instructorUsername));
 
-        CourseSection section = new CourseSection();
-        section.setCourse(course);
-        section.setTerm(term);
-        section.setInstructor(instructor);
+        CourseSection section =
+                CourseSection.builder()
+                        .course(course)
+                        .instructor(instructor)
+                        .term(term)
+                        .build();
+
         CourseSection savedSection = sectionRepository.save(section);
 
-        return mapToDto(savedSection);
+        return CourseSectionOutputDto.of(savedSection);
     }
 
-    public List<CourseSectionOutputDto> getAll() {
-        return sectionRepository.findAll().stream()
-                .map(this::mapToDto)
-                .collect(Collectors.toList());
-    }
-
-
-    public CourseSectionOutputDto update(Long id, CourseSectionUpdateInputDto dto) {
+    public CourseSectionOutputDto update(Long id, CourseSectionUpdateInputDto dto) throws UnauthorizedException, CourseSectionNotFoundException, CourseNotFoundExeption, TermNotFoundExeption, InstructorNotFoundException {
         CourseSection existing = sectionRepository.findById(id)
                 .orElseThrow(() -> new CourseSectionNotFoundException("Section not found with id: " + id));
 
@@ -114,10 +109,10 @@ public class CourseSectionService {
         existing.setInstructor(instructor);
 
         CourseSection updatedSection = sectionRepository.save(existing);
-        return mapToDto(updatedSection);
+        return CourseSectionOutputDto.of(updatedSection);
     }
 
-    public void delete(Long id) {
+    public void delete(Long id) throws CourseSectionNotFoundException, UnauthorizedException {
         CourseSection section = sectionRepository.findById(id)
                 .orElseThrow(() -> new CourseSectionNotFoundException("Section not found with id: " + id));
 
@@ -132,17 +127,6 @@ public class CourseSectionService {
             throw new RuntimeException("Cannot delete section with registered students");
         }
         sectionRepository.delete(section);
-    }
-
-    private CourseSectionOutputDto mapToDto(CourseSection section) {
-        CourseSectionOutputDto courseSectionOutputDto = new CourseSectionOutputDto();
-        courseSectionOutputDto.setId(section.getId());
-        courseSectionOutputDto.setCourseTitle(section.getCourse().getTitle());
-        courseSectionOutputDto.setTermTitle(section.getTerm().getTitle());
-        courseSectionOutputDto.setStartDate(section.getTerm().getStartDate());
-        courseSectionOutputDto.setStudentCount(section.getRegistrations() != null ? section.getRegistrations().size() : 0);
-        courseSectionOutputDto.setInstructorName(section.getInstructor().getUser().getName());
-        return courseSectionOutputDto;
     }
 
     private boolean isInstructorOfSection(CourseSection section, Authentication authentication) {
@@ -164,7 +148,7 @@ public class CourseSectionService {
                         section.getInstructor().getUser().getName(),
                         section.getTerm().getTitle(),
                         section.getTerm().getStartDate(),
-                        registrationRepository.countStudentsByCourseSectionId(section.getId())
+                        registrationRepository.countByCourseSectionId(section.getId())
                 ))
                 .toList();
     }
@@ -180,7 +164,7 @@ public class CourseSectionService {
                         section.getInstructor().getUser().getName(),
                         section.getTerm().getTitle(),
                         section.getTerm().getStartDate(),
-                        registrationRepository.countStudentsByCourseSectionId(section.getId())
+                        registrationRepository.countByCourseSectionId(section.getId())
                 ));
     }
 }

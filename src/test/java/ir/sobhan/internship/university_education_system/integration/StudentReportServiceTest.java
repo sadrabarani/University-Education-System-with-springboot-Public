@@ -1,15 +1,17 @@
+package ir.sobhan.internship.university_education_system.integration;
+
 import ir.sobhan.internship.university_education_system.Dao.CourseSectionRegistrationRepository;
 import ir.sobhan.internship.university_education_system.Dao.StudentRepository;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.StudentNotFoundExeption;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TermGpaDto;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.termOutputDto.TranscriptSummaryDto;
 import ir.sobhan.internship.university_education_system.model.entities.Student;
 import ir.sobhan.internship.university_education_system.model.entities.User;
 import ir.sobhan.internship.university_education_system.service.CourseSectionRegistrationService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 
 import java.util.List;
 import java.util.Optional;
@@ -17,24 +19,20 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
+@SpringBootTest
 class StudentReportServiceTest {
 
-    @Mock
-    private StudentRepository studentRepository;
-
-    @Mock
-    private CourseSectionRegistrationRepository registrationRepository;
-
-    @InjectMocks
+    @Autowired
     private CourseSectionRegistrationService registrationService;
 
-    @BeforeEach
-    void setUp() {
-        MockitoAnnotations.openMocks(this);
-    }
+    @MockBean
+    private StudentRepository studentRepository;
+
+    @MockBean
+    private CourseSectionRegistrationRepository registrationRepository;
 
     @Test
-    void testGetTranscriptSummary() {
+    void testGetTranscriptSummary() throws StudentNotFoundExeption {
         String studentUsername = "test_student";
         Long studentId = 1L;
 
@@ -55,7 +53,6 @@ class StudentReportServiceTest {
         when(registrationRepository.calculateOverallGPA(mockStudent)).thenReturn(mockOverallGpa);
         when(registrationRepository.calculateAllTermGPAs(mockStudent)).thenReturn(mockTermGpas);
 
-
         TranscriptSummaryDto result = registrationService.getTranscriptSummary(studentUsername);
 
         assertEquals(mockOverallGpa, result.getTotalGpa());
@@ -63,3 +60,4 @@ class StudentReportServiceTest {
         assertEquals(mockTermGpas.get(0).getTermId(), result.getTerms().get(0).getTermId());
     }
 }
+

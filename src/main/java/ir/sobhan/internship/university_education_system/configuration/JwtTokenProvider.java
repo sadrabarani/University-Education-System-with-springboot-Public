@@ -1,18 +1,16 @@
 package ir.sobhan.internship.university_education_system.configuration;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
-import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.JwtParser;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 
-import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.Key;
 import java.util.Base64;
@@ -42,12 +40,11 @@ public class JwtTokenProvider {
 
             this.signingKey = new SecretKeySpec(decodedKey, 0, decodedKey.length, "HmacSHA256");
             log.info("JWT signing key initialized successfully.");
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
             log.error("JWT secret key setup failed: {}", e.getMessage(), e);
             throw e;
         }
     }
-
 
 
     public String generateToken(UserDetails userDetails) {
@@ -58,10 +55,10 @@ public class JwtTokenProvider {
 
         return Jwts.builder()
                 .setSubject(userDetails.getUsername())
-                .claim("roles",roles)
+                .claim("roles", roles)
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
-                .signWith(SignatureAlgorithm.HS512,signingKey)
+                .signWith(SignatureAlgorithm.HS512, signingKey)
                 .compact();
     }
 
@@ -85,12 +82,4 @@ public class JwtTokenProvider {
             return false;
         }
     }
-
-    public Claims getAllClaimsFromToken(String token) {
-        return Jwts.parser()
-                .setSigningKey(signingKey)
-                .parseClaimsJws(token)
-                .getBody();
-    }
-
 }

@@ -29,7 +29,7 @@ public class InstructorService {
     private final InstructorRepository instructorRepository;
     private final UserRepository userRepository;
 
-    public InstructorOutputDto createInstructor(InstructorCreateInputDto dto) {
+    public InstructorOutputDto createInstructor(InstructorCreateInputDto dto) throws UserNotFoundByUsernameException, DuplicateInstructorException, UserHasRoleException {
 
         User user = userRepository.findByUsername(dto.getUsername())
                 .orElseThrow(() -> new UserNotFoundByUsernameException(dto.getUsername()));
@@ -66,21 +66,23 @@ public class InstructorService {
 
         log.info("Instructor '{}' created successfully", user.getUsername());
 
-        return mapToDto(instructor);
+        return InstructorOutputDto.of(instructor);
     }
 
     public List<InstructorOutputDto> getAllInstructors() {
         return instructorRepository.findAll().stream()
-                .map(this::mapToDto)
+                .map(InstructorOutputDto::of)
                 .toList();
     }
-
-    public Optional<InstructorOutputDto> getInstructorById(Long id) {
-        return instructorRepository.findById(id).map(this::mapToDto);
+    public InstructorOutputDto getInstructorById(Long id) throws InstructorNotFoundException {
+        return instructorRepository.findById(id)
+                .map(InstructorOutputDto::of)
+                .orElseThrow(() -> new InstructorNotFoundException("Instructor not found with id: " + id));
     }
 
 
-    public InstructorOutputDto updateInstructor(Long id, InstructorUpdateInputDto dto) {
+
+    public InstructorOutputDto updateInstructor(Long id, InstructorUpdateInputDto dto) throws InstructorNotFoundException {
         Instructor instructor = instructorRepository.findById(id)
                 .orElseThrow(() -> new InstructorNotFoundException("Instructor not found with id: " + id));
 
@@ -89,25 +91,14 @@ public class InstructorService {
         Instructor updated = instructorRepository.save(instructor);
         log.info("Instructor '{}' rank updated to {}", updated.getUser().getUsername(), updated.getRank());
 
-        return mapToDto(updated);
+        return InstructorOutputDto.of(updated);
     }
 
-    public boolean deleteInstructor(Long id) {
+    public void deleteInstructor(Long id) throws UserNotFoundByIdException {
         if (!instructorRepository.existsById(id)) {
             throw new UserNotFoundByIdException(id);
         }
-
         instructorRepository.deleteById(id);
         log.info("Instructor with ID {} deleted", id);
-        return true;
-    }
-
-    private InstructorOutputDto mapToDto(Instructor instructor) {
-        InstructorOutputDto dto = new InstructorOutputDto();
-        dto.setId(instructor.getId());
-        dto.setUsername(instructor.getUser().getUsername());
-        dto.setName(instructor.getUser().getName());
-        dto.setRank(instructor.getRank());
-        return dto;
     }
 }

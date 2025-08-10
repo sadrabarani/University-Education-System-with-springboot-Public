@@ -1,7 +1,8 @@
-package ir.sobhan.internship.university_education_system.configuration;
+package ir.sobhan.internship.university_education_system.service;
 
 
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
+import ir.sobhan.internship.university_education_system.model.internal.CustomUserDetails;
 import ir.sobhan.internship.university_education_system.model.entities.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;

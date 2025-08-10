@@ -20,6 +20,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +31,7 @@ public class StudentService {
     private final StudentRepository studentRepository;
     private final UserRepository userRepository;
 
-    public StudentOutputDto createStudent(StudentCreateInputDto dto) {
+    public StudentOutputDto createStudent(StudentCreateInputDto dto) throws DuplicateStudentException, UserHasRoleException, UserNotFoundByUsernameException {
         User user = userRepository.findByUsername(dto.getUsername())
                 .orElseThrow(() -> new UserNotFoundByUsernameException(dto.getUsername()));
 
@@ -41,11 +43,13 @@ public class StudentService {
             throw new UserHasRoleException("user has other roles");
         }
 
-        Student student = new Student();
-        student.setStudentId(dto.getStudentId());
-        student.setDegree(dto.getDegree());
-        student.setStartDate(dto.getStartDate());
-        student.setUser(user);
+        Student student = Student.builder()
+                .studentId(dto.getStudentId())
+                .startDate(dto.getStartDate())
+                .degree(dto.getDegree())
+                .user(user)
+                .build();
+
         user.setActive(true);
 
         List<Role> roles = user.getRoles();
@@ -64,15 +68,13 @@ public class StudentService {
         return mapToDto(student);
     }
 
-    public List<StudentOutputDto> getAll() {
-        return studentRepository.findAll()
-                .stream()
-                .map(this::mapToDto)
-                .toList();
+    public Page<StudentOutputDto> getAll(Pageable pageable) {
+        return studentRepository.findAll(pageable)
+                .map(this::mapToDto);
     }
 
-    public Optional<StudentOutputDto> getById(Long id) {
-        return studentRepository.findById(id).map(this::mapToDto);
+    public StudentOutputDto getById(Long id) throws StudentNotFoundExeption {
+        return studentRepository.findById(id).map(this::mapToDto).orElseThrow( ()-> new StudentNotFoundExeption("student not found"));
     }
 
     public StudentOutputDto updateStudent(Long id, StudentUpdateInputDto dto) {
@@ -86,7 +88,7 @@ public class StudentService {
         return mapToDto(student);
     }
 
-    public boolean delete(Long id) {
+    public boolean delete(Long id) throws StudentNotFoundExeption {
         if (!studentRepository.existsById(id)) {
             throw new StudentNotFoundExeption("Student not found with id: " + id);
         }

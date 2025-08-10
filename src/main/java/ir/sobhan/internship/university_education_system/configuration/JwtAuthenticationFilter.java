@@ -1,5 +1,6 @@
 package ir.sobhan.internship.university_education_system.configuration;
 
+import ir.sobhan.internship.university_education_system.service.CustomUserDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

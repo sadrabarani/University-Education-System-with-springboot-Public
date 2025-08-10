@@ -1,13 +1,15 @@
 package ir.sobhan.internship.university_education_system.model.DtoOutput;
 
 import ir.sobhan.internship.university_education_system.model.entities.Student;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.Date;
 
 
 @Getter@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 public class StudentOutputDto {
     private Long id;
     private String studentId;

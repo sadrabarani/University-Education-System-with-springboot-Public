@@ -1,14 +1,16 @@
 package ir.sobhan.internship.university_education_system.service;
 
 import ir.sobhan.internship.university_education_system.Dao.UserRepository;
-import ir.sobhan.internship.university_education_system.configuration.CustomUserDetails;
 import ir.sobhan.internship.university_education_system.configuration.JwtTokenProvider;
+import ir.sobhan.internship.university_education_system.exception.NotFoundExceptions.UserNotFoundByUsernameException;
+import ir.sobhan.internship.university_education_system.exception.PasswordNotFoundException;
 import ir.sobhan.internship.university_education_system.exception.duplicateExceptions.DuplicateUserException;
 import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserLoginInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoInput.userDtoInput.UserRegisterInputDto;
 import ir.sobhan.internship.university_education_system.model.DtoOutput.UserLoginOutputDto;
 import ir.sobhan.internship.university_education_system.model.entities.Role;
 import ir.sobhan.internship.university_education_system.model.entities.User;
+import ir.sobhan.internship.university_education_system.model.internal.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,7 +28,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
 
-    public void registerUser(UserRegisterInputDto dto) {
+    public void registerUser(UserRegisterInputDto dto) throws DuplicateUserException {
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new DuplicateUserException("Username '" + dto.getUsername() + "' is already taken.");
         }
@@ -38,23 +40,29 @@ public class AuthService {
         }
 
 
-        User user = new User();
-        user.setUsername(dto.getUsername());
-        user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        user.setName(dto.getName());
+        User user = User.builder()
+                .username(dto.getUsername())
+                .password(passwordEncoder.encode(dto.getPassword()))
+                .nationalId(dto.getNationalId())
+                .name(dto.getName())
+                .roles(new ArrayList<>())
+                .phone(dto.getPhoneNumber())
+                .active(false)
+                .build();
+
+
         List<Role> roles = user.getRoles();
         if (roles == null) {
             roles = new ArrayList<>();
         } else {
             roles = new ArrayList<>(roles);
         }
+
         roles.add(Role.USER);
         user.setRoles(roles);
-        user.setPhone(dto.getPhoneNumber());
-        user.setNationalId(dto.getNationalId());
-        user.setActive(false);
 
-        boolean isFirstUser = userRepository.count() == 0;
+
+        boolean isFirstUser = userRepository.existsByAdminIsTrue();
 
         if (isFirstUser) {
             user.getRoles().add(Role.ADMIN);
@@ -66,16 +74,16 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    public UserLoginOutputDto login(UserLoginInputDto dto) {
+    public UserLoginOutputDto login(UserLoginInputDto dto) throws UserNotFoundByUsernameException, PasswordNotFoundException {
         var user = userRepository.findByUsername(dto.getUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundByUsernameException("User not found"));
 
         if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid password");
+            throw new PasswordNotFoundException("Invalid password");
         }
 
         var userDetails = new CustomUserDetails(user);
         String token = jwtTokenProvider.generateToken(userDetails);
-        return new UserLoginOutputDto(token);
+        return UserLoginOutputDto.of(token);
     }
 }

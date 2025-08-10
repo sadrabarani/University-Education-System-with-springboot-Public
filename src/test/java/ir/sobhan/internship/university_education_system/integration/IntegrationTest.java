@@ -1,4 +1,4 @@
-package integration;
+package ir.sobhan.internship.university_education_system.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ir.sobhan.internship.university_education_system.UniversityEducationSystemApplication;
@@ -36,10 +36,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(classes = UniversityEducationSystemApplication.class)
+@SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Transactional
 class GradeIntegrationTest {
 
     @Autowired

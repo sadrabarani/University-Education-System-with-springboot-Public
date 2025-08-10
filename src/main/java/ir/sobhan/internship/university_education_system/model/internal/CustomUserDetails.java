@@ -1,4 +1,4 @@
-package ir.sobhan.internship.university_education_system.configuration;
+package ir.sobhan.internship.university_education_system.model.internal;
 
 
 import ir.sobhan.internship.university_education_system.model.entities.User;
